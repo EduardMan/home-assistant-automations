@@ -1,0 +1,12 @@
+name: Smart speakers cloud mode count (v1.0)
+icon: mdi:cloud-outline
+unitOfMeasurement: pcs
+type: Template number
+label: smart speaker
+entityId: smart_speakers_cloud_mode_count
+visible: false
+maximumValue: 100
+state: >-
+  {% from 'smart_speaker_health_v_1_0.jinja' import get_smart_speakers_in_cloud_mode %}
+  {% set cloud_speakers = get_smart_speakers_in_cloud_mode | as_function %}
+  {{ cloud_speakers() | count }}

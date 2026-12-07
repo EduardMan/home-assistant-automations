@@ -4,9 +4,10 @@
 # dependencies:
 #   - Category *_available_count / *_unavailable_count (Template number)
 #   - Category *_expected_count (Input number)
+# Для колонок сверяем число медиаплееров и хелперов доступности через общий макрос.
 # Считаются КАТЕГОРИИ с расхождениями, а не разница в количестве устройств.
 # Если хотя бы один исходный счётчик неизвестен, итоговый хелпер недоступен.
-name: Device health mismatch count (v1.0)
+name: Device health mismatch count (v1.1)
 type: Template number
 icon: mdi:alert-outline
 unitOfMeasurement: pcs
@@ -65,7 +66,9 @@ availability template: >-
       {% set check.complete = false %}
     {% endif %}
   {% endfor %}
-  {{ check.complete }}
+  {{ check.complete and is_number(states('input_number.smart_speakers_expected_count'))
+     and is_number(states('number.smart_speakers_available_count'))
+     and is_number(states('number.smart_speakers_unavailable_count')) }}
 state: >-
   {% set checks = [
                         (
@@ -121,4 +124,6 @@ state: >-
       {% endif %}
     {% endif %}
   {% endfor %}
-  {{ check.total }}
+  {% from 'smart_speaker_health_v_1_0.jinja' import get_smart_speaker_count_mismatches %}
+  {% set mismatches = get_smart_speaker_count_mismatches | as_function %}
+  {{ check.total + (1 if is_number(states('input_number.smart_speakers_expected_count')) and mismatches() else 0) }}
