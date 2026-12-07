@@ -1,0 +1,10 @@
+{%- macro get_smart_speakers_in_cloud_mode(returns) -%}
+  {%- set players = label_entities('smart_speaker')
+    | select('match', '^media_player[.]') | list -%}
+  {%- do returns(expand(players)
+    | rejectattr('state', 'in', ['unknown', 'unavailable'])
+    | selectattr('attributes.assumed_state', 'defined')
+    | selectattr('attributes.assumed_state', 'sameas', true)
+    | rejectattr('attributes.alice_state', 'defined')
+    | sort(attribute='entity_id')) -%}
+{%- endmacro -%}

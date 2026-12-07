@@ -7,8 +7,6 @@ entityId: smart_speakers_cloud_mode_count
 visible: false
 maximumValue: 100
 state: >-
-  {{ expand(label_entities('smart_speaker') | select('match', '^media_player[.]'))
-     | rejectattr('state', 'in', ['unknown', 'unavailable'])
-     | selectattr('attributes.assumed_state', 'defined')
-     | selectattr('attributes.assumed_state', 'sameas', true)
-     | rejectattr('attributes.alice_state', 'defined') | list | count }}
+  {% from 'smart_speaker_health_v_1_0.jinja' import get_smart_speakers_in_cloud_mode %}
+  {% set cloud_speakers = get_smart_speakers_in_cloud_mode | as_function %}
+  {{ cloud_speakers() | count }}
