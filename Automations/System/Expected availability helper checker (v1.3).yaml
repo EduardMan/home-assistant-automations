@@ -104,14 +104,16 @@ actions:
           {% endif %}
 
           {% for dev in filtered_sensors %}
-            {% set availability_sensor = device_entities(device_id(dev)) | select('match', '^binary_sensor[.].*_availability$') | list %}
+            {% set device = device_id(dev) %}
+            {% set name = device_name(dev) or dev %}
+            {% set availability_sensor = (device_entities(device) if device else []) | select('match', '^binary_sensor[.].*_availability$') | list %}
 
             {% if availability_sensor | count != 1 %}
               {% set issues.total = issues.total + 1 %}
-              {% set issues.list = issues.list + ["Отсутствует availability: " + device_name(dev)] %}
+              {% set issues.list = issues.list + ["Отсутствует availability: " + name] %}
             {% elif (availability_sensor | count == 1) and (required_label not in labels(availability_sensor | first)) %}
                 {% set issues.total = issues.total + 1 %}
-              {% set issues.list = issues.list + ["Отсутствует лейбл: " + device_name(dev) + ' (' + required_label + ')'] %}
+              {% set issues.list = issues.list + ["Отсутствует лейбл: " + name + ' (' + required_label + ')'] %}
             {% endif %}
           {% endfor %}
 

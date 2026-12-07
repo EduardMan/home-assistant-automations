@@ -8,3 +8,20 @@
     | rejectattr('attributes.alice_state', 'defined')
     | sort(attribute='entity_id')) -%}
 {%- endmacro -%}
+
+{%- macro get_smart_speaker_count_mismatches(returns) -%}
+  {% set expected = states('input_number.smart_speakers_expected_count') | int %}
+  {# Пересчитываем также после смены лейбла без изменения состояния колонки. #}
+  {% set _ = now() %}
+  {% set entities = label_entities('smart_speaker') %}
+  {% set players = expand(entities | select('match', '^media_player[.]')) | count %}
+  {% set helpers = expand(entities | select('match', '^binary_sensor[.].*_availability$')) | count %}
+  {% set lines = [] %}
+  {% if players != expected %}
+    {% set lines = lines + ['Медиаплееры: ' ~ players ~ '/' ~ expected] %}
+  {% endif %}
+  {% if helpers != expected %}
+    {% set lines = lines + ['Хелперы доступности: ' ~ helpers ~ '/' ~ expected] %}
+  {% endif %}
+  {% do returns(lines) %}
+{%- endmacro -%}

@@ -1286,20 +1286,16 @@ views:
             visibility:
               - condition: template
                 value_template: >-
-                  {% set available = states('number.smart_speakers_available_count') %}
-                  {% set unavailable = states('number.smart_speakers_unavailable_count') %}
-                  {% set expected = states('input_number.smart_speakers_expected_count') %}
-                  {{ is_number(available) and is_number(unavailable) and is_number(expected)
-                     and ((available | float(0)) + (unavailable | float(0))) == (expected | float(0)) }}
+                  {% from 'smart_speaker_health_v_1_0.jinja' import get_smart_speaker_count_mismatches %}
+                  {% set mismatches = get_smart_speaker_count_mismatches | as_function %}
+                  {{ is_number(states('input_number.smart_speakers_expected_count')) and not mismatches() }}
           - type: tile
             visibility:
               - condition: template
                 value_template: >-
-                  {% set available = states('number.smart_speakers_available_count') %}
-                  {% set unavailable = states('number.smart_speakers_unavailable_count') %}
-                  {% set expected = states('input_number.smart_speakers_expected_count') %}
-                  {{ not (is_number(available) and is_number(unavailable) and is_number(expected)
-                     and ((available | float(0)) + (unavailable | float(0))) == (expected | float(0))) }}
+                  {% from 'smart_speaker_health_v_1_0.jinja' import get_smart_speaker_count_mismatches %}
+                  {% set mismatches = get_smart_speaker_count_mismatches | as_function %}
+                  {{ not is_number(states('input_number.smart_speakers_expected_count')) or mismatches() | count > 0 }}
             entity: input_number.smart_speakers_expected_count
             name: Expected count
             color: amber

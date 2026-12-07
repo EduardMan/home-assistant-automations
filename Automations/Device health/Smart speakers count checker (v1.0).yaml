@@ -63,18 +63,9 @@ actions:
   # Считаем медиаплееры и хелперы независимо от их текущего состояния
   - variables:
       count_mismatches: |-
-        {% set expected = states('input_number.smart_speakers_expected_count') | int %}
-        {% set entities = expand(label_entities('smart_speaker')) | map(attribute='entity_id') | list %}
-        {% set players = entities | select('match', '^media_player[.]') | list | count %}
-        {% set helpers = entities | select('match', '^binary_sensor[.].*_availability$') | list | count %}
-        {% set lines = [] %}
-        {% if players != expected %}
-          {% set lines = lines + ['Медиаплееры: ' ~ players ~ '/' ~ expected] %}
-        {% endif %}
-        {% if helpers != expected %}
-          {% set lines = lines + ['Хелперы доступности: ' ~ helpers ~ '/' ~ expected] %}
-        {% endif %}
-        {{ lines | join('\n') }}
+        {% from 'smart_speaker_health_v_1_0.jinja' import get_smart_speaker_count_mismatches %}
+        {% set mismatches = get_smart_speaker_count_mismatches | as_function %}
+        {{ mismatches() | join('\n') }}
   - if:
       - condition: template
         value_template: "{{ count_mismatches | trim != '' }}"
